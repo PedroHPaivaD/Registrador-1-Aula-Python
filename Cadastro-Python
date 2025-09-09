@@ -1,0 +1,353 @@
+import json
+
+# Listas globais para armazenar dados
+inf_prof = []
+inf_disc = []
+inf_turma = []
+inf_matr = []
+
+
+# Funções para salvar e carregar dados de arquivos JSON
+def salvar_dados():
+    with open('dados.json', 'w') as f:
+        json.dump({
+            "professores": inf_prof,
+            "disciplinas": inf_disc,
+            "turmas": inf_turma,
+            "matriculas": inf_matr
+        }, f)
+    print("Dados salvos com sucesso!")
+
+
+def carregar_dados():
+    global inf_prof, inf_disc, inf_turma, inf_matr
+    try:
+        with open('dados.json', 'r') as f:
+            dados = json.load(f)
+            inf_prof = dados.get("professores", [])
+            inf_disc = dados.get("disciplinas", [])
+            inf_turma = dados.get("turmas", [])
+            inf_matr = dados.get("matriculas", [])
+        print("Dados carregados com sucesso!")
+    except FileNotFoundError:
+        print("Arquivo de dados não encontrado. Iniciando com listas vazias.")
+
+
+def cadastrar_escolha():
+    while True:
+        print("\nDeseja Cadastrar")
+        print("1- Professor")
+        print("2- Disciplina")
+        print("3- Turma")
+        print("4- Matrícula")
+        print("5- Voltar ao menu principal")
+
+        escolha = input("Escolha a opção (1/2/3/4/5): ")
+
+        if escolha == '1':
+            cadastrar_professor()
+        elif escolha == '2':
+            cadastrar_disciplina()
+        elif escolha == '3':
+            cadastrar_turma()
+        elif escolha == '4':
+            cadastrar_matricula()
+        elif escolha == '5':
+            return
+        else:
+            print("Não! Digite 1, 2, 3, 4 ou 5.")
+
+
+def cadastrar_professor():
+    print("\nCadastrar Professor")
+
+    cod_prof = int(input("Digite o código do professor: "))
+    if any(professor['codigo'] == cod_prof for professor in inf_prof):
+        print("Código já cadastrado!")
+        return
+
+    nome_prof = input("Digite o nome do professor: ")
+    cpf_prof = input("Digite o CPF do professor: ")
+
+    if any(professor['cpf'] == cpf_prof for professor in inf_prof):
+        print("CPF já cadastrado!")
+        return
+
+    inf_prof.append({"codigo": cod_prof, "nome": nome_prof, "cpf": cpf_prof})
+    salvar_dados()
+    print("Cadastro feito com sucesso!")
+
+
+def cadastrar_disciplina():
+    print("\nCadastrar Disciplina")
+
+    cod_disc = int(input("Digite o código da disciplina: "))
+    if any(disciplina['codigo'] == cod_disc for disciplina in inf_disc):
+        print("Código já cadastrado!")
+        return
+
+    nome_disc = input("Digite o nome da disciplina: ")
+
+    inf_disc.append({"codigo": cod_disc, "nome": nome_disc})
+    salvar_dados()
+    print("Cadastro feito com sucesso!")
+
+
+def cadastrar_turma():
+    print("\nCadastrar Turma")
+
+    cod_turma = int(input("Digite o código da turma: "))
+    if any(turma['codigo'] == cod_turma for turma in inf_turma):
+        print("Código já cadastrado!")
+        return
+
+    cod_turma_prof = int(input("Digite o código do professor: "))
+    cod_turma_disc = int(input("Digite o código da disciplina: "))
+
+    inf_turma.append({"codigo": cod_turma, "codigo_prof": cod_turma_prof, "codigo_disc": cod_turma_disc})
+    salvar_dados()
+    print("Cadastro feito com sucesso!")
+
+
+def cadastrar_matricula():
+    print("\nCadastrar Matrícula")
+
+    cod_matr_turma = int(input("Digite o código da turma: "))
+    cod_matr_estudante = int(input("Digite o código do estudante: "))
+    if any(matricula['codigo_turma'] == cod_matr_turma and matricula['codigo_estudante'] == cod_matr_estudante for
+           matricula in inf_matr):
+        print("Matrícula já cadastrada!")
+        return
+
+    inf_matr.append({"codigo_turma": cod_matr_turma, "codigo_estudante": cod_matr_estudante})
+    salvar_dados()
+    print("Cadastro feito com sucesso!")
+
+
+def listar_escolha():
+    while True:
+        print("\nDeseja Listar")
+        print("1. Professor")
+        print("2. Disciplina")
+        print("3. Turma")
+        print("4. Matrícula")
+        print("5. Voltar ao menu principal")
+
+        escolha = input("Escolha a opção (1/2/3/4/5): ")
+
+        if escolha == '1':
+            listar_professores()
+        elif escolha == '2':
+            listar_disciplinas()
+        elif escolha == '3':
+            listar_turmas()
+        elif escolha == '4':
+            listar_matriculas()
+        elif escolha == '5':
+            return
+        else:
+            print("Digite um número válido.")
+
+
+def listar_professores():
+    print("\nProfessores Cadastrados:")
+    for professor in inf_prof:
+        print(f"Código: {professor['codigo']}, Nome: {professor['nome']}, CPF: {professor['cpf']}")
+
+
+def listar_disciplinas():
+    print("\nDisciplinas Cadastradas:")
+    for disciplina in inf_disc:
+        print(f"Código: {disciplina['codigo']}, Nome: {disciplina['nome']}")
+
+
+def listar_turmas():
+    print("\nTurmas Cadastradas:")
+    for turma in inf_turma:
+        print(
+            f"Código: {turma['codigo']}, Código do Professor: {turma['codigo_prof']}, Código da Disciplina: {turma['codigo_disc']}")
+
+
+def listar_matriculas():
+    print("\nMatrículas Cadastradas:")
+    for matricula in inf_matr:
+        print(f"Código da Turma: {matricula['codigo_turma']}, Código do Estudante: {matricula['codigo_estudante']}")
+
+
+def atualizar_escolha():
+    while True:
+        print("\nDeseja Atualizar")
+        print("1. Professor")
+        print("2. Disciplina")
+        print("3. Turma")
+        print("4. Matrícula")
+        print("5. Voltar ao menu principal")
+
+        escolha = input("Escolha a opção (1/2/3/4/5): ")
+
+        if escolha == '1':
+            atualizar_professor()
+        elif escolha == '2':
+            atualizar_disciplina()
+        elif escolha == '3':
+            atualizar_turma()
+        elif escolha == '4':
+            atualizar_matricula()
+        elif escolha == '5':
+            return
+        else:
+            print("Digite um número válido.")
+
+
+def atualizar_professor():
+    codigo = int(input("Digite o código do professor a ser atualizado: "))
+    for professor in inf_prof:
+        if professor["codigo"] == codigo:
+            professor["nome"] = input("Digite o novo nome do professor: ")
+            novo_cpf = input("Digite o novo CPF do professor: ")
+
+            if any(prof['cpf'] == novo_cpf for prof in inf_prof if prof != professor):
+                print("CPF já cadastrado!")
+                return
+
+            professor["cpf"] = novo_cpf
+            salvar_dados()
+            print("Atualização feita com sucesso!")
+            return
+    print("Professor não encontrado.")
+
+
+def atualizar_disciplina():
+    codigo = int(input("Digite o código da disciplina a ser atualizada: "))
+    for disciplina in inf_disc:
+        if disciplina["codigo"] == codigo:
+            disciplina["nome"] = input("Digite o novo nome da disciplina: ")
+            salvar_dados()
+            print("Atualização feita com sucesso!")
+            return
+    print("Disciplina não encontrada.")
+
+
+def atualizar_turma():
+    codigo = int(input("Digite o código da turma a ser atualizada: "))
+    for turma in inf_turma:
+        if turma["codigo"] == codigo:
+            turma["codigo_prof"] = int(input("Digite o novo código do professor: "))
+            turma["codigo_disc"] = int(input("Digite o novo código da disciplina: "))
+            salvar_dados()
+            print("Atualização feita com sucesso!")
+            return
+    print("Turma não encontrada.")
+
+
+def atualizar_matricula():
+    codigo_turma = int(input("Digite o código da turma da matrícula a ser atualizada: "))
+    codigo_estudante = int(input("Digite o código do estudante da matrícula a ser atualizada: "))
+    for matricula in inf_matr:
+        if matricula["codigo_turma"] == codigo_turma and matricula["codigo_estudante"] == codigo_estudante:
+            matricula["codigo_turma"] = int(input("Digite o novo código da turma: "))
+            matricula["codigo_estudante"] = int(input("Digite o novo código do estudante: "))
+            salvar_dados()
+            print("Atualização feita com sucesso!")
+            return
+    print("Matrícula não encontrada.")
+
+
+def excluir_escolha():
+    while True:
+        print("\nDeseja Excluir")
+        print("1. Professor")
+        print("2. Disciplina")
+        print("3. Turma")
+        print("4. Matrícula")
+        print("5. Voltar ao menu principal")
+
+        escolha = input("Escolha a opção (1/2/3/4/5): ")
+
+        if escolha == '1':
+            excluir_professor()
+        elif escolha == '2':
+            excluir_disciplina()
+        elif escolha == '3':
+            excluir_turma()
+        elif escolha == '4':
+            excluir_matricula()
+        elif escolha == '5':
+            return
+        else:
+            print("Digite um número válido.")
+
+
+def excluir_professor():
+    codigo = int(input("Digite o código do professor a ser excluído: "))
+    for professor in inf_prof:
+        if professor["codigo"] == codigo:
+            inf_prof.remove(professor)
+            salvar_dados()
+            print("Exclusão feita com sucesso!")
+            return
+    print("Professor não encontrado.")
+
+
+def excluir_disciplina():
+    codigo = int(input("Digite o código da disciplina a ser excluída: "))
+    for disciplina in inf_disc:
+        if disciplina["codigo"] == codigo:
+            inf_disc.remove(disciplina)
+            salvar_dados()
+            print("Exclusão feita com sucesso!")
+            return
+    print("Disciplina não encontrada.")
+
+
+def excluir_turma():
+    codigo = int(input("Digite o código da turma a ser excluída: "))
+    for turma in inf_turma:
+        if turma["codigo"] == codigo:
+            inf_turma.remove(turma)
+            salvar_dados()
+            print("Exclusão feita com sucesso!")
+            return
+    print("Turma não encontrada.")
+
+
+def excluir_matricula():
+    codigo_turma = int(input("Digite o código da turma da matrícula a ser excluída: "))
+    codigo_estudante = int(input("Digite o código do estudante da matrícula a ser excluída: "))
+    for matricula in inf_matr:
+        if matricula["codigo_turma"] == codigo_turma and matricula["codigo_estudante"] == codigo_estudante:
+            inf_matr.remove(matricula)
+            salvar_dados()
+            print("Exclusão feita com sucesso!")
+            return
+    print("Matrícula não encontrada.")
+
+
+def main():
+    carregar_dados()  # Carrega os dados ao iniciar o programa
+    while True:
+        print("\nMenu de Operações")
+        print("1. Incluir")
+        print("2. Listar")
+        print("3. Atualizar")
+        print("4. Excluir")
+        print("5. Voltar ao menu principal")
+
+        escolha = input("Escolha a opção (1/2/3/4/5): ")
+
+        if escolha == '1':
+            cadastrar_escolha()
+        elif escolha == '2':
+            listar_escolha()
+        elif escolha == '3':
+            atualizar_escolha()
+        elif escolha == '4':
+            excluir_escolha()
+        elif escolha == '5':
+            break
+        else:
+            print("Não! Digite 1, 2, 3, 4 ou 5.")
+
+
+if __name__ == "__main__":
+    main()
